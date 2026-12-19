@@ -40,6 +40,8 @@ go run ./cmd/server
 
 Health: `GET http://localhost:8083/healthz`
 
+Imagen de producción: `Dockerfile`. El compose de `fullstack-nails/deploy` aplica `migrations/` y corre `seed`.
+
 ## Contratos internos (ejemplos)
 
 | Método | Ruta | Descripción |
