@@ -39,7 +39,7 @@ func NewHTTPServer(db *pgxpool.Pool) *httpapi.Server {
 	return &httpapi.Server{
 		Tenants:  tenant.NewService(tenants, clock, ids),
 		Identity: identity.NewService(tenants, customers, employees, settings, clock, ids),
-		Bookings: booking.NewService(tenants, customers, catalogRepo, bookings, payments, clock, ids),
+		Bookings: booking.NewService(tenants, customers, catalogRepo, bookings, payments, designs, clock, ids),
 		Payments: payment.NewService(tenants, payments, bookings, banks, clock, ids),
 		Catalog:  catalog.NewService(tenants, catalogRepo, ids),
 		Designs:  design.NewService(tenants, designs, settings, clock, ids),
