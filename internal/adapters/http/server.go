@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"time"
 
@@ -721,6 +722,11 @@ func writeErr(w http.ResponseWriter, err error) {
 		status, code = http.StatusConflict, "CONFLICT"
 	case errors.Is(err, domain.ErrTenantInactive):
 		status, code = http.StatusForbidden, "TENANT_INACTIVE"
+	}
+	if status >= 500 {
+		log.Printf("error: %s", err.Error())
+	} else if status >= 400 {
+		log.Printf("warn: %s", err.Error())
 	}
 	writeJSON(w, status, map[string]string{"error": err.Error(), "code": code})
 }
