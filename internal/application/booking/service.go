@@ -16,6 +16,7 @@ type Service struct {
 	catalog   ports.CatalogRepository
 	bookings  ports.BookingRepository
 	payments  ports.PaymentRepository
+	designs   ports.DesignRepository
 	clock     ports.Clock
 	ids       ports.IDGen
 }
@@ -26,12 +27,13 @@ func NewService(
 	catalog ports.CatalogRepository,
 	bookings ports.BookingRepository,
 	payments ports.PaymentRepository,
+	designs ports.DesignRepository,
 	clock ports.Clock,
 	ids ports.IDGen,
 ) *Service {
 	return &Service{
 		tenants: tenants, customers: customers, catalog: catalog,
-		bookings: bookings, payments: payments, clock: clock, ids: ids,
+		bookings: bookings, payments: payments, designs: designs, clock: clock, ids: ids,
 	}
 }
 
@@ -60,6 +62,18 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*domain.Booking, 
 	}
 	if !svc.Active {
 		return nil, fmt.Errorf("%w: service inactive", domain.ErrValidation)
+	}
+	if in.DesignID != nil {
+		d, err := s.designs.GetByID(ctx, in.TenantID, *in.DesignID)
+		if err != nil {
+			return nil, err
+		}
+		if d.CustomerID != in.CustomerID {
+			return nil, fmt.Errorf("%w: design does not belong to customer", domain.ErrValidation)
+		}
+		if d.Status != domain.DesignReady {
+			return nil, fmt.Errorf("%w: design is not ready", domain.ErrValidation)
+		}
 	}
 
 	now := s.clock.Now()
