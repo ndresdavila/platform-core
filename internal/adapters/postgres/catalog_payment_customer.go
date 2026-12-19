@@ -302,22 +302,22 @@ func NewDesignRepo(db *pgxpool.Pool) *DesignRepo { return &DesignRepo{db: db} }
 
 func (r *DesignRepo) Create(ctx context.Context, d *domain.Design) error {
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO designs (id, tenant_id, customer_id, prompt, photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-		d.ID, d.TenantID, d.CustomerID, d.Prompt, d.PhotoURL, d.ResultURL, d.ModelUsed, d.Status, d.ErrorMessage, d.CreatedAt, d.UpdatedAt, d.ProcessedAt)
+		INSERT INTO designs (id, tenant_id, customer_id, prompt, photo_url, reference_photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+		d.ID, d.TenantID, d.CustomerID, d.Prompt, d.PhotoURL, d.ReferencePhotoURL, d.ResultURL, d.ModelUsed, d.Status, d.ErrorMessage, d.CreatedAt, d.UpdatedAt, d.ProcessedAt)
 	return err
 }
 
 func (r *DesignRepo) GetByID(ctx context.Context, tenantID, id uuid.UUID) (*domain.Design, error) {
 	row := r.db.QueryRow(ctx, `
-		SELECT id, tenant_id, customer_id, prompt, photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at
+		SELECT id, tenant_id, customer_id, prompt, photo_url, reference_photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at
 		FROM designs WHERE tenant_id=$1 AND id=$2`, tenantID, id)
 	return scanDesign(row)
 }
 
 func (r *DesignRepo) ListByCustomer(ctx context.Context, tenantID, customerID uuid.UUID) ([]domain.Design, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, tenant_id, customer_id, prompt, photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at
+		SELECT id, tenant_id, customer_id, prompt, photo_url, reference_photo_url, result_url, model_used, status, error_message, created_at, updated_at, processed_at
 		FROM designs WHERE tenant_id=$1 AND customer_id=$2 ORDER BY created_at DESC`, tenantID, customerID)
 	if err != nil {
 		return nil, err
@@ -336,9 +336,9 @@ func (r *DesignRepo) ListByCustomer(ctx context.Context, tenantID, customerID uu
 
 func (r *DesignRepo) Update(ctx context.Context, d *domain.Design) error {
 	_, err := r.db.Exec(ctx, `
-		UPDATE designs SET prompt=$3, photo_url=$4, result_url=$5, model_used=$6, status=$7, error_message=$8, updated_at=$9, processed_at=$10
+		UPDATE designs SET prompt=$3, photo_url=$4, reference_photo_url=$5, result_url=$6, model_used=$7, status=$8, error_message=$9, updated_at=$10, processed_at=$11
 		WHERE tenant_id=$1 AND id=$2`,
-		d.TenantID, d.ID, d.Prompt, d.PhotoURL, d.ResultURL, d.ModelUsed, d.Status, d.ErrorMessage, d.UpdatedAt, d.ProcessedAt)
+		d.TenantID, d.ID, d.Prompt, d.PhotoURL, d.ReferencePhotoURL, d.ResultURL, d.ModelUsed, d.Status, d.ErrorMessage, d.UpdatedAt, d.ProcessedAt)
 	return err
 }
 
@@ -361,7 +361,7 @@ func (r *DesignRepo) CountByCustomerSince(ctx context.Context, tenantID, custome
 
 func scanDesign(row scannable) (*domain.Design, error) {
 	var d domain.Design
-	err := row.Scan(&d.ID, &d.TenantID, &d.CustomerID, &d.Prompt, &d.PhotoURL, &d.ResultURL, &d.ModelUsed, &d.Status, &d.ErrorMessage, &d.CreatedAt, &d.UpdatedAt, &d.ProcessedAt)
+	err := row.Scan(&d.ID, &d.TenantID, &d.CustomerID, &d.Prompt, &d.PhotoURL, &d.ReferencePhotoURL, &d.ResultURL, &d.ModelUsed, &d.Status, &d.ErrorMessage, &d.CreatedAt, &d.UpdatedAt, &d.ProcessedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrNotFound
 	}

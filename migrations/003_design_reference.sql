@@ -1,0 +1,1 @@
+ALTER TABLE designs ADD COLUMN IF NOT EXISTS reference_photo_url TEXT NOT NULL DEFAULT '';

@@ -29,11 +29,12 @@ func NewService(
 }
 
 type CreateInput struct {
-	TenantID   uuid.UUID
-	CustomerID uuid.UUID
-	Prompt     string
-	PhotoURL   string
-	ModelUsed  string
+	TenantID          uuid.UUID
+	CustomerID        uuid.UUID
+	Prompt            string
+	PhotoURL          string
+	ReferencePhotoURL string
+	ModelUsed         string
 }
 
 func (s *Service) Create(ctx context.Context, in CreateInput) (*domain.Design, error) {
@@ -68,7 +69,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*domain.Design, e
 	}
 	d := &domain.Design{
 		ID: s.ids.New(), TenantID: in.TenantID, CustomerID: in.CustomerID,
-		Prompt: in.Prompt, PhotoURL: in.PhotoURL, ModelUsed: model,
+		Prompt: in.Prompt, PhotoURL: in.PhotoURL, ReferencePhotoURL: in.ReferencePhotoURL, ModelUsed: model,
 		Status: domain.DesignProcessing, CreatedAt: now, UpdatedAt: now,
 	}
 	if err := s.designs.Create(ctx, d); err != nil {
