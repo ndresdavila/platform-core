@@ -45,23 +45,39 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*domain.Design, e
 	if !st.FeatureDesignAI {
 		return nil, fmt.Errorf("%w: design AI disabled", domain.ErrForbidden)
 	}
-	total, err := s.designs.CountByCustomer(ctx, in.TenantID, in.CustomerID)
-	if err != nil {
-		return nil, err
-	}
-	if total >= st.DesignAIMaxTotal {
-		return nil, fmt.Errorf("%w: max designs reached", domain.ErrValidation)
-	}
-	// America/Guayaquil approx: UTC-5
 	now := s.clock.Now()
 	loc := time.FixedZone("ECT", -5*3600)
-	startDay := time.Date(now.In(loc).Year(), now.In(loc).Month(), now.In(loc).Day(), 0, 0, 0, 0, loc).UTC()
+	local := now.In(loc)
+	startDay := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc).UTC()
+	startMonth := time.Date(local.Year(), local.Month(), 1, 0, 0, 0, 0, loc).UTC()
 	daily, err := s.designs.CountByCustomerSince(ctx, in.TenantID, in.CustomerID, startDay)
 	if err != nil {
 		return nil, err
 	}
 	if daily >= st.DesignAIDailyLimit {
 		return nil, fmt.Errorf("%w: daily design limit", domain.ErrValidation)
+	}
+	monthlyLimit := st.DesignAIMonthlyLimit
+	if monthlyLimit <= 0 {
+		monthlyLimit = 10
+	}
+	monthly, err := s.designs.CountByCustomerSince(ctx, in.TenantID, in.CustomerID, startMonth)
+	if err != nil {
+		return nil, err
+	}
+	if monthly >= monthlyLimit {
+		return nil, fmt.Errorf("%w: monthly design limit", domain.ErrValidation)
+	}
+	salonLimit := st.DesignAISalonMonthlyLimit
+	if salonLimit <= 0 {
+		salonLimit = 100
+	}
+	salon, err := s.designs.CountByTenantSince(ctx, in.TenantID, startMonth)
+	if err != nil {
+		return nil, err
+	}
+	if salon >= salonLimit {
+		return nil, fmt.Errorf("%w: salon monthly design limit", domain.ErrValidation)
 	}
 	model := in.ModelUsed
 	if model == "" {
@@ -111,21 +127,47 @@ func (s *Service) Delete(ctx context.Context, tenantID, id uuid.UUID) error {
 	return s.designs.Delete(ctx, tenantID, id)
 }
 
+type Quota struct {
+	Used, Limit, TotalUsed, TotalMax, SalonUsed, SalonMax int
+}
+
 func (s *Service) Quota(ctx context.Context, tenantID, customerID uuid.UUID) (used, limit, totalUsed, totalMax int, err error) {
-	st, err := s.settings.Get(ctx, tenantID)
+	q, err := s.QuotaDetail(ctx, tenantID, customerID)
 	if err != nil {
 		return 0, 0, 0, 0, err
+	}
+	return q.Used, q.Limit, q.TotalUsed, q.TotalMax, nil
+}
+
+func (s *Service) QuotaDetail(ctx context.Context, tenantID, customerID uuid.UUID) (Quota, error) {
+	st, err := s.settings.Get(ctx, tenantID)
+	if err != nil {
+		return Quota{}, err
 	}
 	now := s.clock.Now()
 	loc := time.FixedZone("ECT", -5*3600)
-	startDay := time.Date(now.In(loc).Year(), now.In(loc).Month(), now.In(loc).Day(), 0, 0, 0, 0, loc).UTC()
-	used, err = s.designs.CountByCustomerSince(ctx, tenantID, customerID, startDay)
+	local := now.In(loc)
+	startDay := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc).UTC()
+	startMonth := time.Date(local.Year(), local.Month(), 1, 0, 0, 0, 0, loc).UTC()
+	used, err := s.designs.CountByCustomerSince(ctx, tenantID, customerID, startDay)
 	if err != nil {
-		return 0, 0, 0, 0, err
+		return Quota{}, err
 	}
-	totalUsed, err = s.designs.CountByCustomer(ctx, tenantID, customerID)
+	monthly, err := s.designs.CountByCustomerSince(ctx, tenantID, customerID, startMonth)
 	if err != nil {
-		return 0, 0, 0, 0, err
+		return Quota{}, err
 	}
-	return used, st.DesignAIDailyLimit, totalUsed, st.DesignAIMaxTotal, nil
+	salon, err := s.designs.CountByTenantSince(ctx, tenantID, startMonth)
+	if err != nil {
+		return Quota{}, err
+	}
+	monthlyLimit := st.DesignAIMonthlyLimit
+	if monthlyLimit <= 0 {
+		monthlyLimit = 10
+	}
+	salonLimit := st.DesignAISalonMonthlyLimit
+	if salonLimit <= 0 {
+		salonLimit = 100
+	}
+	return Quota{Used: used, Limit: st.DesignAIDailyLimit, TotalUsed: monthly, TotalMax: monthlyLimit, SalonUsed: salon, SalonMax: salonLimit}, nil
 }

@@ -38,14 +38,15 @@ func NewSettingsRepo(db *pgxpool.Pool) *SettingsRepo { return &SettingsRepo{db: 
 
 func (r *SettingsRepo) Get(ctx context.Context, tenantID uuid.UUID) (*domain.TenantSettings, error) {
 	row := r.db.QueryRow(ctx, `
-		SELECT tenant_id, feature_design_ai, design_ai_daily_limit, design_ai_max_total
+		SELECT tenant_id, feature_design_ai, design_ai_daily_limit, design_ai_max_total, design_ai_monthly_limit, design_ai_salon_monthly_limit
 		FROM tenant_settings WHERE tenant_id = $1`, tenantID)
 	var s domain.TenantSettings
-	err := row.Scan(&s.TenantID, &s.FeatureDesignAI, &s.DesignAIDailyLimit, &s.DesignAIMaxTotal)
+	err := row.Scan(&s.TenantID, &s.FeatureDesignAI, &s.DesignAIDailyLimit, &s.DesignAIMaxTotal, &s.DesignAIMonthlyLimit, &s.DesignAISalonMonthlyLimit)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return &domain.TenantSettings{
 			TenantID: tenantID, FeatureDesignAI: false,
 			DesignAIDailyLimit: 3, DesignAIMaxTotal: 5,
+			DesignAIMonthlyLimit: 10, DesignAISalonMonthlyLimit: 100,
 		}, nil
 	}
 	if err != nil {
@@ -56,13 +57,15 @@ func (r *SettingsRepo) Get(ctx context.Context, tenantID uuid.UUID) (*domain.Ten
 
 func (r *SettingsRepo) Upsert(ctx context.Context, s *domain.TenantSettings) error {
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO tenant_settings (tenant_id, feature_design_ai, design_ai_daily_limit, design_ai_max_total)
-		VALUES ($1,$2,$3,$4)
+		INSERT INTO tenant_settings (tenant_id, feature_design_ai, design_ai_daily_limit, design_ai_max_total, design_ai_monthly_limit, design_ai_salon_monthly_limit)
+		VALUES ($1,$2,$3,$4,$5,$6)
 		ON CONFLICT (tenant_id) DO UPDATE SET
 		  feature_design_ai = EXCLUDED.feature_design_ai,
 		  design_ai_daily_limit = EXCLUDED.design_ai_daily_limit,
-		  design_ai_max_total = EXCLUDED.design_ai_max_total`,
-		s.TenantID, s.FeatureDesignAI, s.DesignAIDailyLimit, s.DesignAIMaxTotal)
+		  design_ai_max_total = EXCLUDED.design_ai_max_total,
+		  design_ai_monthly_limit = EXCLUDED.design_ai_monthly_limit,
+		  design_ai_salon_monthly_limit = EXCLUDED.design_ai_salon_monthly_limit`,
+		s.TenantID, s.FeatureDesignAI, s.DesignAIDailyLimit, s.DesignAIMaxTotal, s.DesignAIMonthlyLimit, s.DesignAISalonMonthlyLimit)
 	return err
 }
 

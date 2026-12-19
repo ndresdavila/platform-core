@@ -69,6 +69,7 @@ type DesignRepository interface {
 	Delete(ctx context.Context, tenantID, id uuid.UUID) error
 	CountByCustomer(ctx context.Context, tenantID, customerID uuid.UUID) (int, error)
 	CountByCustomerSince(ctx context.Context, tenantID, customerID uuid.UUID, since time.Time) (int, error)
+	CountByTenantSince(ctx context.Context, tenantID uuid.UUID, since time.Time) (int, error)
 }
 
 type Clock interface {
