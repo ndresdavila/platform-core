@@ -22,19 +22,19 @@ type TenantSettings struct {
 }
 
 type Customer struct {
-	ID         uuid.UUID  `json:"id"`
-	TenantID   uuid.UUID  `json:"tenantId"`
-	ExternalID string     `json:"externalId,omitempty"`
-	NationalID *string    `json:"nationalId,omitempty"`
-	Email      string     `json:"email"`
-	Name       string     `json:"name"`
-	FirstName  string     `json:"firstName"`
-	LastName   string     `json:"lastName"`
-	Phone      string     `json:"phone"`
-	Role       string     `json:"role"`
-	Active     bool       `json:"active"`
-	CreatedAt  time.Time  `json:"createdAt"`
-	UpdatedAt  time.Time  `json:"updatedAt"`
+	ID         uuid.UUID `json:"id"`
+	TenantID   uuid.UUID `json:"tenantId"`
+	ExternalID string    `json:"externalId,omitempty"`
+	NationalID *string   `json:"nationalId,omitempty"`
+	Email      string    `json:"email"`
+	Name       string    `json:"name"`
+	FirstName  string    `json:"firstName"`
+	LastName   string    `json:"lastName"`
+	Phone      string    `json:"phone"`
+	Role       string    `json:"role"`
+	Active     bool      `json:"active"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
 }
 
 type Employee struct {
@@ -112,21 +112,21 @@ const (
 )
 
 type Payment struct {
-	ID            uuid.UUID      `json:"id"`
-	TenantID      uuid.UUID      `json:"tenantId"`
-	CustomerID    uuid.UUID      `json:"customerId"`
-	BookingID     *uuid.UUID     `json:"bookingId,omitempty"`
-	BankAccountID *uuid.UUID     `json:"bankAccountId,omitempty"`
-	BankCode      string         `json:"bankCode"`
-	Method        PaymentMethod  `json:"method"`
-	Status        PaymentStatus  `json:"status"`
-	AmountCents   int            `json:"amountCents"`
-	Currency      string         `json:"currency"`
-	Reference     string         `json:"reference"`
-	ReceiptURL    string         `json:"receiptUrl"`
-	AdminNotes    string         `json:"adminNotes"`
-	CreatedAt     time.Time      `json:"createdAt"`
-	UpdatedAt     time.Time      `json:"updatedAt"`
+	ID            uuid.UUID     `json:"id"`
+	TenantID      uuid.UUID     `json:"tenantId"`
+	CustomerID    uuid.UUID     `json:"customerId"`
+	BookingID     *uuid.UUID    `json:"bookingId,omitempty"`
+	BankAccountID *uuid.UUID    `json:"bankAccountId,omitempty"`
+	BankCode      string        `json:"bankCode"`
+	Method        PaymentMethod `json:"method"`
+	Status        PaymentStatus `json:"status"`
+	AmountCents   int           `json:"amountCents"`
+	Currency      string        `json:"currency"`
+	Reference     string        `json:"reference"`
+	ReceiptURL    string        `json:"receiptUrl"`
+	AdminNotes    string        `json:"adminNotes"`
+	CreatedAt     time.Time     `json:"createdAt"`
+	UpdatedAt     time.Time     `json:"updatedAt"`
 }
 
 type BankAccount struct {
@@ -153,16 +153,17 @@ const (
 )
 
 type Design struct {
-	ID           uuid.UUID    `json:"id"`
-	TenantID     uuid.UUID    `json:"tenantId"`
-	CustomerID   uuid.UUID    `json:"customerId"`
-	Prompt       string       `json:"prompt"`
-	PhotoURL     string       `json:"photoUrl"`
-	ResultURL    string       `json:"resultUrl"`
-	ModelUsed    string       `json:"modelUsed"`
-	Status       DesignStatus `json:"status"`
-	ErrorMessage string       `json:"errorMessage"`
-	CreatedAt    time.Time    `json:"createdAt"`
-	UpdatedAt    time.Time    `json:"updatedAt"`
-	ProcessedAt  *time.Time   `json:"processedAt,omitempty"`
+	ID                uuid.UUID    `json:"id"`
+	TenantID          uuid.UUID    `json:"tenantId"`
+	CustomerID        uuid.UUID    `json:"customerId"`
+	Prompt            string       `json:"prompt"`
+	PhotoURL          string       `json:"photoUrl"`
+	ReferencePhotoURL string       `json:"referencePhotoUrl"`
+	ResultURL         string       `json:"resultUrl"`
+	ModelUsed         string       `json:"modelUsed"`
+	Status            DesignStatus `json:"status"`
+	ErrorMessage      string       `json:"errorMessage"`
+	CreatedAt         time.Time    `json:"createdAt"`
+	UpdatedAt         time.Time    `json:"updatedAt"`
+	ProcessedAt       *time.Time   `json:"processedAt,omitempty"`
 }

@@ -561,10 +561,11 @@ func (s *Server) createDesign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		CustomerID string `json:"customerId"`
-		Prompt     string `json:"prompt"`
-		PhotoURL   string `json:"photoUrl"`
-		ModelUsed  string `json:"modelUsed"`
+		CustomerID        string `json:"customerId"`
+		Prompt            string `json:"prompt"`
+		PhotoURL          string `json:"photoUrl"`
+		ReferencePhotoURL string `json:"referencePhotoUrl"`
+		ModelUsed         string `json:"modelUsed"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeErr(w, err)
@@ -576,7 +577,7 @@ func (s *Server) createDesign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d, err := s.Designs.Create(r.Context(), design.CreateInput{
-		TenantID: tenantID, CustomerID: customerID, Prompt: body.Prompt, PhotoURL: body.PhotoURL, ModelUsed: body.ModelUsed,
+		TenantID: tenantID, CustomerID: customerID, Prompt: body.Prompt, PhotoURL: body.PhotoURL, ReferencePhotoURL: body.ReferencePhotoURL, ModelUsed: body.ModelUsed,
 	})
 	if err != nil {
 		writeErr(w, err)
