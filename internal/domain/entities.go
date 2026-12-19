@@ -15,10 +15,12 @@ type Tenant struct {
 }
 
 type TenantSettings struct {
-	TenantID           uuid.UUID `json:"tenantId"`
-	FeatureDesignAI    bool      `json:"featureDesignAi"`
-	DesignAIDailyLimit int       `json:"designAiDailyLimit"`
-	DesignAIMaxTotal   int       `json:"designAiMaxTotal"`
+	TenantID                  uuid.UUID `json:"tenantId"`
+	FeatureDesignAI           bool      `json:"featureDesignAi"`
+	DesignAIDailyLimit        int       `json:"designAiDailyLimit"`
+	DesignAIMaxTotal          int       `json:"designAiMaxTotal"`
+	DesignAIMonthlyLimit      int       `json:"designAiMonthlyLimit"`
+	DesignAISalonMonthlyLimit int       `json:"designAiSalonMonthlyLimit"`
 }
 
 type Customer struct {

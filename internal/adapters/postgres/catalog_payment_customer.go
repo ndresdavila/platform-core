@@ -349,13 +349,19 @@ func (r *DesignRepo) Delete(ctx context.Context, tenantID, id uuid.UUID) error {
 
 func (r *DesignRepo) CountByCustomer(ctx context.Context, tenantID, customerID uuid.UUID) (int, error) {
 	var n int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM designs WHERE tenant_id=$1 AND customer_id=$2`, tenantID, customerID).Scan(&n)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM designs WHERE tenant_id=$1 AND customer_id=$2 AND status <> 'FALLIDO'`, tenantID, customerID).Scan(&n)
 	return n, err
 }
 
 func (r *DesignRepo) CountByCustomerSince(ctx context.Context, tenantID, customerID uuid.UUID, since time.Time) (int, error) {
 	var n int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM designs WHERE tenant_id=$1 AND customer_id=$2 AND created_at >= $3`, tenantID, customerID, since).Scan(&n)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM designs WHERE tenant_id=$1 AND customer_id=$2 AND created_at >= $3 AND status <> 'FALLIDO'`, tenantID, customerID, since).Scan(&n)
+	return n, err
+}
+
+func (r *DesignRepo) CountByTenantSince(ctx context.Context, tenantID uuid.UUID, since time.Time) (int, error) {
+	var n int
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM designs WHERE tenant_id=$1 AND created_at >= $2 AND status <> 'FALLIDO'`, tenantID, since).Scan(&n)
 	return n, err
 }
 

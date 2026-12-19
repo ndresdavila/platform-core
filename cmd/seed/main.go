@@ -44,6 +44,7 @@ func main() {
 	settings := postgres.NewSettingsRepo(db)
 	if err := settings.Upsert(ctx, &domain.TenantSettings{
 		TenantID: t.ID, FeatureDesignAI: featureDesignAI, DesignAIDailyLimit: 3, DesignAIMaxTotal: 5,
+		DesignAIMonthlyLimit: 10, DesignAISalonMonthlyLimit: 100,
 	}); err != nil {
 		log.Fatalf("seed settings: %v", err)
 	}

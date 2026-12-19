@@ -651,13 +651,14 @@ func (s *Server) designQuota(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	used, limit, totalUsed, totalMax, err := s.Designs.Quota(r.Context(), tenantID, customerID)
+	q, err := s.Designs.QuotaDetail(r.Context(), tenantID, customerID)
 	if err != nil {
 		writeErr(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]int{
-		"used": used, "limit": limit, "totalUsed": totalUsed, "totalMax": totalMax,
+		"used": q.Used, "limit": q.Limit, "totalUsed": q.TotalUsed, "totalMax": q.TotalMax,
+		"salonUsed": q.SalonUsed, "salonMax": q.SalonMax,
 	})
 }
 
